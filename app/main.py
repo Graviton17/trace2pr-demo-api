@@ -22,13 +22,16 @@ def init_sentry() -> None:
     dsn = os.environ.get("SENTRY_DSN")
     if not dsn:
         return
+    service_name = os.environ.get("SERVICE_NAME", "trace2pr-demo-api")
     # Trace2PR maps errors to the deployed commit through the release.
     sentry_sdk.init(
         dsn=dsn,
         release=f"trace2pr-demo-api@{git_sha()}",
         environment=os.environ.get("APP_ENV", "development"),
+        server_name=service_name,
         traces_sample_rate=0.0,
     )
+    sentry_sdk.set_tag("service", service_name)
 
 
 def create_app() -> FastAPI:
